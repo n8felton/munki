@@ -10,6 +10,10 @@
     build:
       runs-on: ubuntu-latest
       container: swift:6.3.3
+      strategy:
+        fail-fast: false
+        matrix:
+          arch: [x86_64, aarch64]
 
       steps:
         - uses: actions/checkout@v7
@@ -29,11 +33,11 @@
 
         - name: Build
           working-directory: code/cli/munki
-          run: swift build -c release --swift-sdk x86_64-swift-linux-musl
+          run: swift build -c release --swift-sdk ${{ matrix.arch }}-swift-linux-musl
 
         - name: Upload artifact
           uses: actions/upload-artifact@v7
           with:
-            name: makecatalogs-linux-x86_64
-            path: code/cli/munki/.build/x86_64-swift-linux-musl/release/makecatalogs
+            name: makecatalogs-linux-${{ matrix.arch }}
+            path: code/cli/munki/.build/${{ matrix.arch }}-swift-linux-musl/release/makecatalogs
 
